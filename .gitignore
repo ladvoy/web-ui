@@ -1,0 +1,21 @@
+# Dependencies & build
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Environments & secrets — never commit family data or tokens
+.env
+.env.*
+!.env.example
+secrets/
+data/
+
+# Tooling
+.vercel/
+coverage/
+.nyc_output/
+*.log
+.DS_Store
