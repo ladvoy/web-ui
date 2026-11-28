@@ -12,23 +12,23 @@ describe("US6 auth", () => {
 
   it("unknown slug rejected (FR-003)", async () => {
     const { app, session } = makeApp();
-    const r = await app.signIn("nobody");
+    const r = await app.signIn("nobody", "not-a-real-password");
     expect(r.ok).toBe(false);
     expect(session.get()).toBeNull();
   });
 
   it("child without PIN rejected; with PIN unlocks (FR-004)", async () => {
     const { app, session } = makeApp();
-    const bad = await app.signIn("rebecca");
+    const bad = await app.signIn("rebecca", "rebecca-secret");
     expect(bad.ok).toBe(false);
-    const ok = await app.signIn("rebecca", "1234");
+    const ok = await app.signIn("rebecca", "rebecca-secret", { pin: "1234" });
     expect(ok.ok).toBe(true);
     expect(session.get()?.pinUnlockedAt).toBeTruthy();
   });
 
   it("rose signs in without PIN", async () => {
     const { app, session } = makeApp();
-    const r = await app.signIn("rose");
+    const r = await app.signIn("rose", "rose-secret");
     expect(r.ok).toBe(true);
     expect(session.get()?.principalSlug).toBe("rose");
     expect(session.get()?.pinUnlockedAt).toBeNull();
@@ -37,6 +37,8 @@ describe("US6 auth", () => {
   it("child session without unlock cannot confirm (FR-004)", async () => {
     const { app, brain, session } = makeApp();
     session.set({
+      login: "rebecca",
+      groupSlug: "carter",
       principalSlug: "rebecca",
       pinUnlockedAt: null,
       signedInAt: new Date().toISOString(),

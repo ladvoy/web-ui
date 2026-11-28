@@ -4,7 +4,7 @@ import { makeApp } from "../helpers/harness";
 describe("US3 export/delete", () => {
   it("export fetches JSON; delete only after phrase (FR-011/012, SC-005)", async () => {
     const { app, brain } = makeApp();
-    await app.signIn("rose");
+    await app.signIn("rose", "rose-secret");
 
     const exp = await app.exportProject();
     expect(exp.ok).toBe(true);

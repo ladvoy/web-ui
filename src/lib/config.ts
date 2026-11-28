@@ -1,8 +1,12 @@
+import path from "node:path";
+
 export type Config = {
   baseUrl: string;
   projectId: string;
   adminToken: string;
   sessionSecret: string;
+  /** Account file. Holds logins, password hashes, and per-group tokens. */
+  accountsPath: string;
   /** slug → pin for children-role principals */
   principalPins: Record<string, string>;
 };
@@ -31,11 +35,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     throw new Error("BRAIN_BASE_URL must be an http(s) URL");
   }
 
+  const accountsPath = env.ACCOUNTS_PATH || path.join(process.cwd(), "data", "accounts.json");
+
   return {
     baseUrl,
     projectId,
     adminToken,
     sessionSecret,
+    accountsPath,
     principalPins: parsePins(env),
   };
 }
@@ -46,6 +53,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     projectId: "carter",
     adminToken: "adm",
     sessionSecret: "test-session-secret-32chars!!",
+    accountsPath: "",
     principalPins: { rebecca: "1234" },
     ...overrides,
   };

@@ -4,7 +4,7 @@ import { assertNoFactStoreFiles, makeApp } from "../helpers/harness";
 describe("US2 cards", () => {
   it("create with source confirmed; without source pending; soft-delete (FR-008…010)", async () => {
     const { app, brain } = makeApp();
-    await app.signIn("rose");
+    await app.signIn("rose", "rose-secret");
 
     const withSource = await app.createFact("fred", "Likes chess", {
       type: "note",

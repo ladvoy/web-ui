@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { AdminNav } from "@/components/AdminNav";
 import { getServerApp, persistSession } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
@@ -19,22 +19,23 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   if (!session) redirect("/signin");
 
   return (
-    <>
-      <nav>
-        <Link href="/admin">Overview</Link>
-        <Link href="/admin/proposals">Proposals</Link>
-        <Link href="/admin/cards">Cards</Link>
-        <Link href="/admin/audit">Audit</Link>
-        <Link href="/admin/wizard">Wizard</Link>
-        <Link href="/admin/settings">Settings</Link>
-        <span className="muted" style={{ marginLeft: "auto" }}>
-          {session.principalSlug}
-        </span>
-        <form action={signOutAction}>
-          <button type="submit">Sign out</button>
-        </form>
-      </nav>
-      <main>{children}</main>
-    </>
+    <div className="shell">
+      <aside className="side">
+        <img className="lockup" src="/brand/lockup-dark.svg" alt="Ladvoy" />
+        <AdminNav />
+      </aside>
+      <div className="workspace">
+        <header className="topbar">
+          <span className="muted">{session.groupSlug}</span>
+          <span className="who">{session.login}</span>
+          <form action={signOutAction}>
+            <button className="quiet" type="submit">
+              Выйти
+            </button>
+          </form>
+        </header>
+        <main className="pane">{children}</main>
+      </div>
+    </div>
   );
 }

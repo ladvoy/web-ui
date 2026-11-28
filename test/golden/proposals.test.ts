@@ -4,7 +4,7 @@ import { makeApp } from "../helpers/harness";
 describe("US1 proposals", () => {
   it("lists pending as candidates; confirm/reject once (FR-005…007)", async () => {
     const { app, brain } = makeApp();
-    await app.signIn("rose");
+    await app.signIn("rose", "rose-secret");
 
     const list = await app.listProposals();
     expect(list.ok).toBe(true);
@@ -28,7 +28,7 @@ describe("US1 proposals", () => {
 
   it("brain error does not report success (FR-016)", async () => {
     const { app, brain } = makeApp();
-    await app.signIn("rose");
+    await app.signIn("rose", "rose-secret");
     brain.throwOn = "confirmProposal";
     const r = await app.confirmProposal("f_pend_1");
     expect(r.ok).toBe(false);

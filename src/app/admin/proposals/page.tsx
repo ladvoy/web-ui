@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { EmptyState } from "@/components/EmptyState";
 import { getServerApp } from "@/lib/server";
 
 async function confirmAction(formData: FormData) {
@@ -6,6 +7,7 @@ async function confirmAction(formData: FormData) {
   const app = await getServerApp();
   await app.confirmProposal(String(formData.get("id")));
   revalidatePath("/admin/proposals");
+  revalidatePath("/admin");
 }
 
 async function rejectAction(formData: FormData) {
@@ -13,6 +15,7 @@ async function rejectAction(formData: FormData) {
   const app = await getServerApp();
   await app.rejectProposal(String(formData.get("id")));
   revalidatePath("/admin/proposals");
+  revalidatePath("/admin");
 }
 
 export default async function ProposalsPage() {
@@ -21,32 +24,49 @@ export default async function ProposalsPage() {
 
   return (
     <>
-      <h1>Proposals</h1>
-      <p className="muted">Candidates only — not family knowledge until confirmed.</p>
+      <h1>Проверка</h1>
+      <p className="lede">Это ещё не знание. Факт становится памятью семьи только после подтверждения.</p>
       {!result.ok ? (
-        <p className="error">{result.error}</p>
+        <p className="error">Мозг не ответил.</p>
       ) : result.data.length === 0 ? (
-        <p className="muted">No pending proposals.</p>
+        <EmptyState title="Пока тихо. Новых предложений нет." />
       ) : (
-        result.data.map((f) => (
-          <div className="card" key={f.id}>
-            <span className="badge pending">pending</span>
-            <p>{f.text}</p>
-            <p className="muted">{f.id}</p>
-            <div className="row">
-              <form action={confirmAction}>
-                <input type="hidden" name="id" value={f.id} />
-                <button className="primary" type="submit">
-                  Confirm
-                </button>
-              </form>
-              <form action={rejectAction}>
-                <input type="hidden" name="id" value={f.id} />
-                <button type="submit">Reject</button>
-              </form>
-            </div>
-          </div>
-        ))
+        <table className="sheet">
+          <thead>
+            <tr>
+              <th>Факт</th>
+              <th>Статус</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {result.data.map((f) => (
+              <tr key={f.id}>
+                <td>
+                  {f.text}
+                  <div className="mono">{f.id}</div>
+                </td>
+                <td>
+                  <span className="badge pending">ждёт</span>
+                </td>
+                <td>
+                  <div className="row">
+                    <form action={confirmAction}>
+                      <input type="hidden" name="id" value={f.id} />
+                      <button className="verify" type="submit">
+                        Подтвердить
+                      </button>
+                    </form>
+                    <form action={rejectAction}>
+                      <input type="hidden" name="id" value={f.id} />
+                      <button type="submit">Отклонить</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </>
   );

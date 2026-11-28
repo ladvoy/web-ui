@@ -4,7 +4,7 @@ import { makeApp } from "../helpers/harness";
 describe("US4 audit", () => {
   it("rows match stub; filter kind (FR-013)", async () => {
     const { app, brain } = makeApp();
-    await app.signIn("rose");
+    await app.signIn("rose", "rose-secret");
 
     const all = await app.listAudit();
     expect(all.ok).toBe(true);

@@ -4,7 +4,7 @@ import { makeApp } from "../helpers/harness";
 describe("US5 wizard", () => {
   it("one question per step; answer writes via API (FR-014/015, SC-004)", async () => {
     const { app, brain } = makeApp();
-    await app.signIn("rose");
+    await app.signIn("rose", "rose-secret");
 
     const steps = app.wizardSteps();
     expect(steps).toHaveLength(3);
