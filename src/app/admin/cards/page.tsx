@@ -71,16 +71,7 @@ export default async function CardsPage({
                 <li><i className="swatch group" /> группа</li>
                 <li><i className="swatch person" /> человек</li>
               </ul>
-              <p className="muted">Рёбра: карточка и её факты, факт и группы, человек и его карточка.</p>
-              <ul className="graph-index">
-                {graph.data.nodes
-                  .filter((node) => node.href && node.kind !== "fact")
-                  .map((node) => (
-                    <li key={node.id}>
-                      <Link href={node.href!}>{node.label}</Link>
-                    </li>
-                  ))}
-              </ul>
+              <p className="muted">Клик по узлу приближает его. Рёбра: карточка и её факты, факт и группы, человек и его карточка.</p>
               <form action={addGroupAction} className="filters">
                 <div>
                   <label htmlFor="group-name">Новая группа</label>

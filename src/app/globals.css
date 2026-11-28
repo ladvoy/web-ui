@@ -240,8 +240,34 @@ details.fold summary {
 .fact-block { border-top: 1px solid var(--line); padding: 12px 0; }
 .fact-block p { margin: 0 0 8px; }
 
-.graph-canvas { background: var(--dark-bg); border-radius: 8px; }
-.graph-canvas svg { width: 100%; height: auto; display: block; }
+.graph-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: 16px;
+  align-items: start;
+}
+.graph-canvas {
+  background: var(--dark-bg);
+  border-radius: 8px;
+  overflow: hidden;
+  min-height: 560px;
+}
+.graph-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+.graph-card .kicker {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+}
+.graph-card h2 { font-size: 18px; overflow-wrap: anywhere; }
+.graph-card .spec > div { grid-template-columns: 6.75rem 1fr; }
+.graph-card .spec dd { overflow-wrap: break-word; }
 .legend, .graph-index {
   display: flex;
   flex-wrap: wrap;
@@ -456,4 +482,5 @@ label {
   .gate-copy, .gate-form { padding: 28px 20px; }
   main.pane { padding: 16px; }
   .pair { grid-template-columns: 1fr; }
+  .graph-layout { grid-template-columns: 1fr; }
 }

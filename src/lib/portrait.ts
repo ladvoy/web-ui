@@ -6,6 +6,8 @@ export type GraphNode = {
   id: string;
   kind: "card" | "fact" | "group" | "person";
   label: string;
+  title: string;
+  lines: Slot[];
   href?: string;
 };
 
@@ -145,6 +147,17 @@ export function factSlots(fact: Fact): Slot[] {
 /** Slots the screen should call out as empty. Unset visibility is owner-only, not a hole. */
 export function missLabels(slots: Slot[]): string[] {
   return slots.filter((s) => !s.value && s.key !== "visibility").map((s) => s.label.toLowerCase());
+}
+
+function filled(slots: Slot[]): Slot[] {
+  return slots.filter((s) => s.value);
+}
+
+function statusLabel(status: string): string {
+  if (status === "confirmed") return "знание";
+  if (status === "pending") return "ждёт";
+  if (status === "rejected") return "отклонено";
+  return status;
 }
 
 export function simpleRule(rules?: InterpretationRule[]): { role: string; kind: "text" | "directive"; value: string } | null {
@@ -375,6 +388,7 @@ export function buildGraph(input: {
   const edges: GraphEdge[] = [];
   const seen = new Set<string>();
   const cardIds = new Set<string>();
+  const groupFacts = new Map<string, string[]>();
   const addEdge = (edge: GraphEdge) => {
     const key = `${edge.kind}|${edge.from}|${edge.to}`;
     if (seen.has(key)) return;
@@ -385,15 +399,41 @@ export function buildGraph(input: {
   for (const card of input.cards) {
     const id = `card:${card.slug}`;
     cardIds.add(card.slug);
-    nodes.push({ id, kind: "card", label: card.name || card.slug, href: `/admin/cards/${card.slug}` });
-    for (const fact of card.facts ?? []) {
-      if (fact.status === "deleted" || fact.status === "rejected") continue;
+    const live = (card.facts ?? []).filter((fact) => fact.status !== "deleted" && fact.status !== "rejected");
+    nodes.push({
+      id,
+      kind: "card",
+      label: card.name || card.slug,
+      title: card.name || card.slug,
+      href: `/admin/cards/${card.slug}`,
+      lines: [
+        { key: "type", label: "Тип", value: card.type },
+        ...filled(cardSlots(card)),
+        ...live.map((fact) => ({ key: `fact:${fact.id}`, label: "Факт", value: fact.text })),
+      ],
+    });
+    for (const fact of live) {
       const fid = `fact:${fact.id}`;
       const label = fact.text.length > 48 ? `${fact.text.slice(0, 47)}…` : fact.text;
-      nodes.push({ id: fid, kind: "fact", label, href: `/admin/cards/${card.slug}` });
+      const lines: Slot[] = [{ key: "status", label: "Статус", value: statusLabel(fact.status) }];
+      if (fact.author) lines.push({ key: "author", label: "Автор", value: fact.author });
+      lines.push(...filled(factSlots(fact)));
+      nodes.push({
+        id: fid,
+        kind: "fact",
+        label,
+        title: fact.text,
+        href: `/admin/cards/${card.slug}`,
+        lines,
+      });
       addEdge({ from: id, to: fid, kind: "fact" });
       const names = new Set([...(fact.groups ?? []), ...(fact.core ?? [])]);
-      for (const name of names) addEdge({ from: fid, to: `group:${name}`, kind: "group" });
+      for (const name of names) {
+        addEdge({ from: fid, to: `group:${name}`, kind: "group" });
+        const texts = groupFacts.get(name) ?? [];
+        texts.push(fact.text);
+        groupFacts.set(name, texts);
+      }
     }
   }
 
@@ -401,18 +441,35 @@ export function buildGraph(input: {
   for (const edge of edges) {
     if (edge.kind === "group") groupNames.add(edge.to.slice("group:".length));
   }
-  for (const name of groupNames) nodes.push({ id: `group:${name}`, kind: "group", label: name });
+  for (const name of groupNames) {
+    const texts = groupFacts.get(name) ?? [];
+    nodes.push({
+      id: `group:${name}`,
+      kind: "group",
+      label: name,
+      title: name,
+      lines: texts.map((text, i) => ({ key: `fact-${i}`, label: "Факт", value: text })),
+    });
+  }
 
+  const cardBySlug = new Map(input.cards.map((card) => [card.slug, card]));
   for (const principal of input.principals) {
+    const own = principal.card ? cardBySlug.get(principal.card) : undefined;
+    const visible = own && cardIds.has(own.slug) ? own : undefined;
     nodes.push({
       id: `person:${principal.slug}`,
       kind: "person",
       label: principal.slug,
-      href: principal.card && cardIds.has(principal.card) ? `/admin/cards/${principal.card}` : "/admin/people",
+      title: visible?.name || principal.slug,
+      href: visible ? `/admin/cards/${visible.slug}` : "/admin/people",
+      lines: visible
+        ? [
+            { key: "login", label: "Логин", value: principal.slug },
+            { key: "card", label: "Карточка", value: visible.name || visible.slug },
+          ]
+        : [{ key: "login", label: "Логин", value: principal.slug }],
     });
-    if (principal.card && cardIds.has(principal.card)) {
-      addEdge({ from: `person:${principal.slug}`, to: `card:${principal.card}`, kind: "own" });
-    }
+    if (visible) addEdge({ from: `person:${principal.slug}`, to: `card:${visible.slug}`, kind: "own" });
   }
 
   return { nodes, edges };

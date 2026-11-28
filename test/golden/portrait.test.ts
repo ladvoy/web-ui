@@ -93,6 +93,19 @@ describe("portrait memory", () => {
     expect(graph.edges.some((e) => e.to === "group:home")).toBe(false);
     expect(graph.nodes.some((n) => n.id === "group:gifts")).toBe(true);
     expect(graph.nodes.some((n) => n.id === "fact:gone")).toBe(false);
+    const fact = graph.nodes.find((n) => n.id === "fact:f1");
+    expect(fact?.title).toBe("Checked quarterly");
+    expect(fact?.lines.find((l) => l.key === "groups")?.value).toBe("health");
+    expect(fact?.lines.find((l) => l.key === "core")?.value).toBe("health");
+    expect(fact?.lines.some((l) => l.key === "keys" || l.key === "source")).toBe(false);
+    const fred = graph.nodes.find((n) => n.id === "card:fred");
+    expect(fred?.lines.some((l) => l.key === "fact:f1" && l.value === "Checked quarterly")).toBe(true);
+    expect(fred?.lines.some((l) => l.key === "aliases")).toBe(false);
+    expect(graph.nodes.find((n) => n.id === "group:health")?.lines.map((l) => l.value)).toEqual([
+      "Checked quarterly",
+    ]);
+    expect(graph.nodes.find((n) => n.id === "group:gifts")?.lines).toEqual([]);
+    expect(graph.nodes.find((n) => n.id === "person:fred")?.lines.find((l) => l.key === "card")?.value).toBe("Fred");
   });
 });
 
