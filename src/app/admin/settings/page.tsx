@@ -54,21 +54,16 @@ export default async function SettingsPage({
         <>
           <h2>Клиент</h2>
           <p>
-            Блок уже про вас ({client.data.principal}) и группу {client.data.groupName}. Вставьте его в MCP-настройки
-            целиком, поля трогать не нужно.
+            Сервер {client.data.server.name} — только ваш. Агент отвечает из вашей части памяти группы{" "}
+            {client.data.groupName}. У каждого члена свой блок: он входит своим логином и открывает эти настройки.
+            Чужой файл ему не передавайте, иначе агент увидит не его память.
           </p>
-          <ol className="steps">
-            <li>В Cursor откройте Settings → MCP и добавьте сервер, либо вставьте блок в mcp.json.</li>
-            <li>Нажмите «Скопировать».</li>
-            <li>Перезапустите клиент. Он спрашивает память от вашего имени.</li>
-          </ol>
-          {client.data.remote ? (
-            <p className="muted">Первый запуск сам скачает адаптер.</p>
-          ) : null}
+          <p>Выберите агента и вставьте блок целиком, поля трогать не нужно.</p>
+          {client.data.remote ? <p className="muted">Первый запуск сам скачает адаптер.</p> : null}
           {client.data.admin ? null : (
             <p className="muted">Предлагать новые факты из клиента может администратор. Вам клиент отвечает из памяти.</p>
           )}
-          <ClientSnippet text={client.data.text} />
+          <ClientSnippet server={client.data.server} />
           <hr className="hairline" />
         </>
       ) : null}

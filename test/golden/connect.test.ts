@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { agentFile } from "../../src/lib/mcp-snippet";
 import { makeApp } from "../helpers/harness";
 
 describe("client connection", () => {
@@ -34,5 +35,20 @@ describe("client connection", () => {
     expect(member.data.text).toContain("ctx-carter");
     expect(member.data.text).not.toContain("BRAIN_ADMIN_TOKEN");
     expect(member.data.text).not.toContain("adm");
+    expect(admin.data.server.name).toBe("ladvoy-rose");
+    expect(member.data.server.name).toBe("ladvoy-jack");
+    expect(member.data.server.env.BRAIN_PRINCIPAL).toBe("jack");
+    expect(member.data.server.env.BRAIN_PROJECT_ID).toBe(admin.data.server.env.BRAIN_PROJECT_ID);
+    expect(member.data.server.env.BRAIN_PRINCIPAL).not.toBe(admin.data.server.env.BRAIN_PRINCIPAL);
+
+    const jack = member.data.server;
+    expect(agentFile("chatgpt", jack).text).toContain("[mcp_servers.ladvoy-jack]");
+    expect(agentFile("chatgpt", jack).text).not.toContain("BRAIN_ADMIN_TOKEN");
+    expect(agentFile("hermes", jack).text).toContain("mcp_servers:");
+    expect(agentFile("opencode", jack).text).toContain('"environment"');
+    expect(agentFile("opencode", jack).text).not.toContain('"env"');
+    expect(agentFile("zcode", jack).text).toContain('"type": "stdio"');
+    expect(agentFile("openclaw", jack).text).toContain('"mcp"');
+    expect(agentFile("claude", jack).text).toContain('"mcpServers"');
   });
 });
