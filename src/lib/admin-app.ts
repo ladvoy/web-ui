@@ -3,6 +3,7 @@ import type { Config } from "./config";
 import { Directory, type Membership } from "./directory";
 import { verifyPassword } from "./directory";
 import { isChildPrincipal, verifyPrincipalPin } from "./pins";
+import { mcpSnippet } from "./mcp-snippet";
 import { buildGraph, type GraphEdge, type GraphNode } from "./portrait";
 import type { GroupPick, SessionData, SessionStore } from "./session";
 import { factVisibleTo } from "./visibility";
@@ -90,6 +91,36 @@ export class AdminApp {
       principalSlug: membership.principalSlug,
       isAdmin: membership.isAdmin,
       canInvite: membership.isAdmin || membership.canInvite,
+    };
+  }
+
+  /** Filled MCP block for the signed-in person. Members do not receive the admin token. */
+  clientSnippet(): AdminResult<{ text: string; principal: string; groupName: string; admin: boolean; remote: boolean }> {
+    const auth = this.requireSession();
+    if (!auth.ok) return auth;
+    const membership = this.directory.membership(auth.data.login, auth.data.groupSlug);
+    const group = this.directory.group(auth.data.groupSlug);
+    if (!membership || !group) return { ok: false, error: "Sign in required", code: "unauthenticated" };
+    return {
+      ok: true,
+      data: {
+        principal: membership.principalSlug,
+        groupName: group.name,
+        admin: membership.isAdmin,
+        remote: !this.cfg.mcpCwd,
+        text: mcpSnippet({
+          principal: membership.principalSlug,
+          projectId: group.slug,
+          baseUrl: this.cfg.publicUrl,
+          contextToken: group.contextToken,
+          adminToken: membership.isAdmin ? group.adminToken : undefined,
+          launch: {
+            command: this.cfg.mcpCommand,
+            args: this.cfg.mcpArgs,
+            cwd: this.cfg.mcpCwd || undefined,
+          },
+        }),
+      },
     };
   }
 

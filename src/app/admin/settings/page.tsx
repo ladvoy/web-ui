@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { ClientSnippet } from "@/components/ClientSnippet";
 import { getServerApp, persistSession } from "@/lib/server";
 
 const ERRORS: Record<string, string> = {
@@ -40,6 +41,7 @@ export default async function SettingsPage({
   const sp = await searchParams;
   const app = await getServerApp();
   const profile = app.profile();
+  const client = app.clientSnippet();
   const message = sp.error ? (ERRORS[sp.error] ?? sp.error) : null;
 
   return (
@@ -48,6 +50,28 @@ export default async function SettingsPage({
       <p className="lede">
         Группа {profile?.groupName ?? profile?.groupSlug}. Вы вошли как {profile?.login}.
       </p>
+      {client.ok ? (
+        <>
+          <h2>Клиент</h2>
+          <p>
+            Блок уже про вас ({client.data.principal}) и группу {client.data.groupName}. Вставьте его в MCP-настройки
+            целиком, поля трогать не нужно.
+          </p>
+          <ol className="steps">
+            <li>В Cursor откройте Settings → MCP и добавьте сервер, либо вставьте блок в mcp.json.</li>
+            <li>Нажмите «Скопировать».</li>
+            <li>Перезапустите клиент. Он спрашивает память от вашего имени.</li>
+          </ol>
+          {client.data.remote ? (
+            <p className="muted">Первый запуск сам скачает адаптер.</p>
+          ) : null}
+          {client.data.admin ? null : (
+            <p className="muted">Предлагать новые факты из клиента может администратор. Вам клиент отвечает из памяти.</p>
+          )}
+          <ClientSnippet text={client.data.text} />
+          <hr className="hairline" />
+        </>
+      ) : null}
       {message ? <p className="error">{message}</p> : null}
       <h2>Ещё одна группа</h2>
       <p className="muted">Тот же логин станет администратором новой группы. Память групп не смешивается.</p>
